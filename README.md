@@ -5,7 +5,7 @@
 > Đây là **concept và prototype** do tôi tự đề xuất khi ứng tuyển vị trí *Solution Consultant / Presales*. Repo chỉ thể hiện cách tôi nhìn vấn đề và kế hoạch dự kiến triển khai sau khi được nhận. Đây **không phải** sản phẩm đã chạy thật.
 > **Toàn bộ dữ liệu là giả lập.** Tên khách hàng, cá nhân, số điện thoại, CCCD, số tài khoản và email đều được sinh ngẫu nhiên.
 
-🔗 **Demo trực tuyến:** `https://<github-username>.github.io/client-pulse/demo/` *(cập nhật sau khi bật GitHub Pages)*
+🔗 **Demo trực tuyến:** `https://tangocgianhu.github.io/client-pulse/demo/` 
 
 ---
 
