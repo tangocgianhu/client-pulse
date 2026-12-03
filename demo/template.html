@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client Pulse – Demo vòng phản hồi Khách hàng → Kỹ thuật → Sản phẩm</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e4e7ec;
+    --brand:#0f5e9c; --brand-soft:#e6f0f8;
+    --c-incident:#c4320a; --c-feature:#0f5e9c; --c-question:#5f6b7a; --c-security:#7a2e8e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+  header{background:var(--ink);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.2px}
+  header .tag{font-size:12px;background:#ffffff1f;padding:3px 10px;border-radius:99px}
+  nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+  nav button{border:0;background:none;padding:12px 14px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+  nav button.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+  main{max-width:1180px;margin:0 auto;padding:20px 24px 48px}
+  section{display:none} section.active{display:block}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:1fr 1fr} .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:860px){.g2,.g4{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .card h3{margin:0 0 10px;font-size:15px}
+  .hint{color:var(--muted);font-size:12.5px}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+  textarea,select,input{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  textarea{min-height:120px;resize:vertical}
+  .btn{display:inline-block;border:0;background:var(--brand);color:#fff;font:inherit;font-weight:600;padding:9px 16px;border-radius:8px;cursor:pointer;margin-top:12px}
+  .btn.ghost{background:var(--brand-soft);color:var(--brand)}
+  .pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;font-weight:600;color:#fff;white-space:nowrap}
+  .pill.Sự{background:var(--c-incident)} .pill.Yêu{background:var(--c-feature)} .pill.Câu{background:var(--c-question)} .pill.Lo{background:var(--c-security)}
+  .prio-Cao{color:var(--c-incident);font-weight:600}
+  .kpi .v{font-size:26px;font-weight:700} .kpi .l{color:var(--muted);font-size:12.5px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;position:sticky;top:0;background:#fff}
+  .scroll{max-height:520px;overflow:auto}
+  mark.pii{background:#fde7c7;color:#7a4100;border-radius:4px;padding:0 3px;font-size:12px;font-weight:600}
+  .bar{display:grid;grid-template-columns:200px 1fr 70px;gap:10px;align-items:center;margin:7px 0}
+  .bar .track{background:#eef1f5;border-radius:6px;height:18px;overflow:hidden}
+  .bar .fill{height:100%;background:var(--brand);border-radius:6px}
+  .bar .name{font-size:13px} .bar .n{font-size:12px;color:var(--muted)}
+  .result{border-left:3px solid var(--brand);padding:8px 12px;background:var(--brand-soft);border-radius:0 8px 8px 0;margin-top:12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px} .filters select{width:auto}
+  .switch{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);margin:0}
+  .switch input{width:auto}
+  .consent0{color:#9a3412} .consent1{color:#0f5e9c} .consent2{color:#166534}
+  .log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#0f1520;color:#cfe3f5;border-radius:8px;padding:10px;max-height:260px;overflow:auto;white-space:pre-wrap}
+  footer{max-width:1180px;margin:0 auto;padding:0 24px 32px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Client Pulse</h1>
+  <span class="tag">Vòng phản hồi Khách hàng → Kỹ thuật → Sản phẩm</span>
+</header>
+<nav id="tabs">
+  <button data-t="submit" class="active">1. Khách hàng gửi phản hồi</button>
+  <button data-t="inbox">2. Hộp ticket cho Kỹ thuật</button>
+  <button data-t="voice">3. Tiếng nói thị trường</button>
+  <button data-t="privacy">4. Dữ liệu & đồng ý huấn luyện</button>
+</nav>
+<main>
+
+<!-- TAB 1 -->
+<section id="submit" class="active">
+  <div class="grid g2">
+    <div class="card">
+      <h3>Cổng phản hồi của khách hàng</h3>
+      <p class="hint">Khách hàng (hoặc Presale thay mặt khách) nhập phản hồi bằng ngôn ngữ tự nhiên. Hệ thống tự phân loại, che dữ liệu cá nhân và chuyển đúng đầu mối.</p>
+      <label>Khách hàng</label><select id="f-client"></select>
+      <label>Sản phẩm</label>
+      <select id="f-product"><option>Callbot</option><option>Chatbot</option><option>eKYC</option><option>OCR</option><option>Speech-to-Text</option></select>
+      <label>Nội dung phản hồi</label>
+      <textarea id="f-text">Callbot từ sáng nay không nhận diện được giọng miền Trung, khách chị Trần Thu Hà (SĐT 0912 345 678) phải gọi lại 3 lần. Bên tôi cần xử lý gấp.</textarea>
+      <div class="row">
+        <button class="btn" id="btn-analyze">Phân tích</button>
+        <button class="btn ghost" id="btn-sample">Lấy ví dụ khác</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Kết quả xử lý</h3>
+      <div id="analysis" class="hint">Bấm <b>Phân tích</b> để xem hệ thống xử lý phản hồi.</div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 2 -->
+<section id="inbox">
+  <div class="grid g4" id="kpis"></div>
+  <div class="card" style="margin-top:16px">
+    <div class="filters">
+      <select id="flt-cat"><option value="">Tất cả nhóm</option></select>
+      <select id="flt-route"><option value="">Tất cả đầu mối</option></select>
+      <select id="flt-prod"><option value="">Tất cả sản phẩm</option></select>
+      <label class="switch"><input type="checkbox" id="show-raw"> Xem bản gốc (chỉ người có quyền – mặc định đã che PII)</label>
+    </div>
+    <div class="scroll"><table id="tbl"></table></div>
+  </div>
+</section>
+
+<!-- TAB 3 -->
+<section id="voice">
+  <div class="grid g2">
+    <div class="card">
+      <h3>Yêu cầu tính năng được gom cụm</h3>
+      <p class="hint">Xếp theo số khách hàng khác nhau cùng yêu cầu. Product Owner nhìn vào đây để ưu tiên lộ trình thay vì đọc từng email.</p>
+      <div id="clusters"></div>
+    </div>
+    <div class="card">
+      <h3>Phản hồi theo sản phẩm và nhóm</h3>
+      <div id="byprod"></div>
+      <h3 style="margin-top:18px">Lo ngại bảo mật thường gặp</h3>
+      <p class="hint">Đầu vào để Presale soạn bộ tài liệu trả lời sẵn (FAQ bảo mật, hồ sơ tuân thủ) cho vòng bán hàng tiếp theo.</p>
+      <div id="security"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 4 -->
+<section id="privacy">
+  <div class="grid g2">
+    <div class="card">
+      <h3>Mức đồng ý sử dụng dữ liệu của từng khách hàng</h3>
+      <p class="hint">Khách hàng chủ động chọn và có thể thay đổi bất cứ lúc nào. Mặc định là <b>Không dùng</b>.</p>
+      <table id="consent-tbl"></table>
+    </div>
+    <div class="card">
+      <h3>Hàng đợi dữ liệu huấn luyện</h3>
+      <p class="hint">Chỉ ticket <b>đã che PII</b> của khách hàng có đồng ý mới vào hàng đợi. Mức 1 chỉ dùng cho mô hình riêng của chính khách hàng đó; mức 2 mới được đưa vào tập dữ liệu chung.</p>
+      <div class="grid g2" id="queue-kpi"></div>
+      <h3 style="margin-top:14px">Nhật ký kiểm toán</h3>
+      <div class="log" id="audit"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const TICKETS = __DATA__;
+
+/* ---------- Che PII: cùng bộ luật với src/pii_masking.py ---------- */
+const RX = {
+  email: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gu,
+  stk: /((?:số tài khoản|tài khoản|stk)\s*[:\-]?\s*)(\d[\d .-]{6,20}\d)/giu,
+  cccd: /(?<!\d)\d{12}(?!\d)/gu,
+  phone: /(?<![\p{L}\d])(?:\+?84|0)(?:[ .-]?\d){9}(?!\d)/gu,
+  longnum: /(?<!\d)\d{9,16}(?!\d)/gu,
+  addr: /((?:địa chỉ|đ\/c)\s*[:\-]?\s*|(?<=(?<![\p{L}\d])ở )(?=số \d))([^.;\n()]+?)(?=[.;\n)]|,? (?:phản ánh|gọi|báo)|$)/giu,
+  name: /((?<![\p{L}\d])(?:họ và tên|họ tên|tên khách hàng|khách hàng|kh|tên là|tên|đầu mối bên tôi|người phụ trách|anh|chị|ông|bà|cô|chú|em)\s*[:\-]?\s+)((?:\p{L}+\s*){1,5})/giu,
+};
+const HON = new Set(["anh","chị","ông","bà","cô","chú","em"]);
+const NOT_NAME = new Set(["SĐT","CCCD","STK","OCR","Callbot","Chatbot","eKYC","CRM","Việt","Anh"]);
+const isCap = w => (w[0] === w[0].toUpperCase() && w[0] !== w[0].toLowerCase() && w !== w.toUpperCase()) || (w.length===1 && w===w.toUpperCase());
+
+function maskPII(text){
+  const c = {};
+  const inc = k => c[k] = (c[k]||0)+1;
+  let s = text.replace(RX.email, () => (inc("EMAIL"),"[EMAIL]"));
+  s = s.replace(RX.stk, (_,p) => (inc("STK"), p+"[STK]"));
+  s = s.replace(RX.cccd, () => (inc("CCCD"),"[CCCD]"));
+  s = s.replace(RX.phone, () => (inc("SĐT"),"[SĐT]"));
+  s = s.replace(RX.longnum, () => (inc("SỐ_ĐỊNH_DANH"),"[SỐ_ĐỊNH_DANH]"));
+  s = s.replace(RX.addr, (_,p) => (inc("ĐỊA_CHỈ"), p+"[ĐỊA_CHỈ]"));
+  s = s.replace(RX.name, (all, pre, cand) => {
+    const words = [...cand.matchAll(/\p{L}+/gu)];
+    let i = 0;
+    while (i < words.length && HON.has(words[i][0]) ) i++;
+    let j = i;
+    while (j < words.length && isCap(words[j][0]) && !NOT_NAME.has(words[j][0])) j++;
+    if (j - i < 2) return all;
+    inc("TÊN");
+    const st = words[i].index, en = words[j-1].index + words[j-1][0].length;
+    return pre + cand.slice(0,st) + "[TÊN]" + cand.slice(en);
+  });
+  return {text:s, counts:c};
+}
+const hl = s => esc(s).replace(/\[(EMAIL|STK|CCCD|SĐT|SỐ_ĐỊNH_DANH|ĐỊA_CHỈ|TÊN)\]/g, '<mark class="pii">$1</mark>');
+const esc = s => s.replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+
+/* ---------- Mô phỏng phân loại (bản thật: LLM) ---------- */
+const RULES = [
+  ["Lo ngại bảo mật", /bảo mật|dữ liệu cá nhân|lưu (ở|trữ)|xóa|nước ngoài|huấn luyện|BVDLCN|pháp chế|quyền xem|truy cập|rò rỉ|tuân thủ|mã hóa/i],
+  ["Sự cố", /lỗi|không (hoạt động|gọi|nhận|hiểu|được)|bị ngắt|sập|chậm|sai|từ chối|gián đoạn|khẩn|gấp/i],
+  ["Yêu cầu tính năng", /đề xuất|muốn|mong muốn|bổ sung|thêm (chức năng|tính năng)|hỗ trợ|tích hợp|cần .* (song ngữ|dashboard|báo cáo)/i],
+  ["Câu hỏi sử dụng", /cho hỏi|làm sao|cách|hướng dẫn|bao nhiêu|như thế nào|\?/i],
+];
+const ROUTE = {"Sự cố":"Kỹ thuật vận hành","Yêu cầu tính năng":"Product Owner","Câu hỏi sử dụng":"Presale / Kho FAQ","Lo ngại bảo mật":"Presale + Đầu mối tuân thủ"};
+const SLA = {"Sự cố":"Phản hồi trong 1 giờ làm việc","Lo ngại bảo mật":"Phản hồi trong 1 ngày làm việc, kèm tài liệu","Yêu cầu tính năng":"Ghi nhận vào backlog, cập nhật trạng thái hàng tuần","Câu hỏi sử dụng":"Trả lời từ kho FAQ, chuyển người nếu chưa có"};
+function classify(t){
+  for (const [cat, rx] of RULES) if (rx.test(t)) return cat;
+  return "Câu hỏi sử dụng";
+}
+function priority(cat, t){
+  if (cat==="Sự cố" && /khẩn|gấp|toàn bộ|liên tục|không gọi/i.test(t)) return "Cao";
+  if (cat==="Lo ngại bảo mật") return "Cao";
+  if (cat==="Sự cố") return "Trung bình";
+  return cat==="Yêu cầu tính năng" ? "Trung bình" : "Thấp";
+}
+const CLUSTER_RULES = [
+  ["Nhận diện giọng địa phương", /giọng|miền (Trung|Nam|Bắc)/i],
+  ["Tích hợp CRM", /CRM/i], ["Báo cáo / xuất Excel", /Excel|báo cáo|dashboard/i],
+  ["eKYC đọc chip NFC", /NFC|chip/i], ["OCR chữ viết tay", /viết tay/i], ["Song ngữ Việt - Anh", /song ngữ|tiếng Anh/i],
+];
+const clusterOf = t => (CLUSTER_RULES.find(([,r]) => r.test(t))||["Khác"])[0];
+
+/* ---------- Trạng thái ---------- */
+const CONSENT_LABEL = ["Không dùng để huấn luyện","Chỉ mô hình riêng của khách hàng","Đóng góp mô hình chung (đã khử nhận dạng)"];
+const clients = {};
+TICKETS.forEach(t => clients[t.client] = clients[t.client] || {consent:+t.consent_level, tier:t.contract_tier, industry:t.industry});
+const audit = [];
+const now = () => new Date().toLocaleString("vi-VN");
+function log(msg){ audit.unshift(`[${now()}] ${msg}`); renderAudit(); }
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("active", x===b));
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("active", s.id===b.dataset.t));
+});
+
+/* ---------- Tab 1 ---------- */
+const fClient = document.getElementById("f-client");
+Object.keys(clients).forEach(c => fClient.add(new Option(c, c)));
+document.getElementById("btn-sample").onclick = () => {
+  const t = TICKETS[Math.floor(Math.random()*TICKETS.length)];
+  document.getElementById("f-text").value = t.raw_text;
+  fClient.value = t.client; document.getElementById("f-product").value = t.product;
+};
+document.getElementById("btn-analyze").onclick = () => {
+  const raw = document.getElementById("f-text").value.trim();
+  if (!raw) return;
+  const client = fClient.value, product = document.getElementById("f-product").value;
+  const cat = classify(raw), pr = priority(cat, raw), m = maskPII(raw);
+  const cl = cat==="Yêu cầu tính năng" ? clusterOf(raw) : null;
+  const same = cl ? new Set(TICKETS.filter(t => t.cluster===cl && t.category==="Yêu cầu tính năng").map(t=>t.client)) : null;
+  const consent = clients[client].consent;
+  const piiList = Object.entries(m.counts).map(([k,v]) => `${k} ×${v}`).join(", ") || "không phát hiện";
+  document.getElementById("analysis").innerHTML = `
+    <div class="row"><span class="pill ${cat.split(" ")[0]}">${cat}</span>
+      <span>Ưu tiên: <b class="prio-${pr}">${pr}</b></span></div>
+    <div class="result"><b>Chuyển tới:</b> ${ROUTE[cat]}<br><span class="hint">${SLA[cat]}</span></div>
+    ${cl ? `<div class="result"><b>Gom cụm:</b> “${cl}” – đã có <b>${same.size}</b> khách hàng khác yêu cầu tương tự. Tự động cộng dồn vào báo cáo Tiếng nói thị trường.</div>` : ""}
+    <label>Nội dung kỹ thuật nhìn thấy (đã che PII – ${piiList})</label>
+    <div class="card" style="padding:10px">${hl(m.text)}</div>
+    <div class="result"><b>Dữ liệu huấn luyện:</b> <span class="consent${consent}">${CONSENT_LABEL[consent]}</span>
+      ${consent ? "→ bản đã che PII được đưa vào hàng đợi." : "→ không đưa vào bất kỳ tập huấn luyện nào."}</div>
+    <button class="btn" id="btn-send">Gửi ticket</button>
+    <p class="hint">Phân loại trong demo dùng luật từ khóa để mô phỏng bước AI.</p>`;
+  document.getElementById("btn-send").onclick = () => {
+    const id = "CP-" + String(TICKETS.length+1).padStart(4,"0");
+    TICKETS.push({ticket_id:id, created_at:new Date().toISOString().slice(0,16).replace("T"," "), client, industry:clients[client].industry,
+      contract_tier:clients[client].tier, consent_level:String(consent), product, channel:"Cổng khách hàng", raw_text:raw,
+      masked_text:m.text, category:cat, priority:pr, cluster:cl||"—", routed_to:ROUTE[cat], status:"Mới"});
+    log(`${id} tạo bởi ${client}; che ${piiList}; chuyển ${ROUTE[cat]}`);
+    if (consent) log(`${id} vào hàng đợi huấn luyện (mức ${consent}) – chỉ bản đã che PII`);
+    renderAll();
+    document.getElementById("analysis").innerHTML += `<div class="result">Đã gửi <b>${id}</b>. Xem ở tab “Hộp ticket cho Kỹ thuật”.</div>`;
+  };
+};
+
+/* ---------- Tab 2 ---------- */
+function fillFilter(id, key){
+  const sel = document.getElementById(id);
+  [...new Set(TICKETS.map(t=>t[key]))].sort().forEach(v => sel.add(new Option(v,v)));
+  sel.onchange = renderInbox;
+}
+fillFilter("flt-cat","category"); fillFilter("flt-route","routed_to"); fillFilter("flt-prod","product");
+document.getElementById("show-raw").onchange = e => {
+  if (e.target.checked) log("Người dùng Presale (demo) bật xem bản gốc – hành động được ghi vết");
+  renderInbox();
+};
+function renderKpis(){
+  const open = TICKETS.filter(t => t.status!=="Đã xử lý");
+  const k = [
+    ["Tổng ticket (11/2026)", TICKETS.length],
+    ["Đang mở", open.length],
+    ["Sự cố ưu tiên cao đang mở", open.filter(t=>t.category==="Sự cố" && t.priority==="Cao").length],
+    ["Lo ngại bảo mật đang mở", open.filter(t=>t.category==="Lo ngại bảo mật").length],
+  ];
+  document.getElementById("kpis").innerHTML = k.map(([l,v]) => `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+}
+function renderInbox(){
+  const fc = document.getElementById("flt-cat").value, fr = document.getElementById("flt-route").value, fp = document.getElementById("flt-prod").value;
+  const raw = document.getElementById("show-raw").checked;
+  const rows = TICKETS.filter(t => (!fc||t.category===fc)&&(!fr||t.routed_to===fr)&&(!fp||t.product===fp)).slice().reverse();
+  document.getElementById("tbl").innerHTML = `<tr><th>Mã</th><th>Thời gian</th><th>Khách hàng</th><th>Sản phẩm</th><th>Nhóm</th><th>Ưu tiên</th><th>Nội dung</th><th>Đầu mối</th><th>Trạng thái</th></tr>` +
+    rows.map(t => `<tr><td>${t.ticket_id}</td><td>${t.created_at}</td><td>${esc(t.client)}</td><td>${t.product}</td>
+      <td><span class="pill ${t.category.split(" ")[0]}">${t.category}</span></td><td class="prio-${t.priority}">${t.priority}</td>
+      <td>${raw ? esc(t.raw_text) : hl(t.masked_text)}</td><td>${t.routed_to}</td><td>${t.status}</td></tr>`).join("");
+}
+
+/* ---------- Tab 3 ---------- */
+function bars(el, items, max){
+  document.getElementById(el).innerHTML = items.map(([name,v,note]) =>
+    `<div class="bar"><div class="name">${esc(name)}</div><div class="track"><div class="fill" style="width:${(v/max*100).toFixed(0)}%"></div></div><div class="n">${note}</div></div>`).join("");
+}
+function renderVoice(){
+  const feat = TICKETS.filter(t => t.category==="Yêu cầu tính năng");
+  const g = {};
+  feat.forEach(t => { g[t.cluster] = g[t.cluster] || {n:0, cl:new Set(), a:new Set()}; g[t.cluster].n++; g[t.cluster].cl.add(t.client); if (t.contract_tier==="A") g[t.cluster].a.add(t.client); });
+  const arr = Object.entries(g).sort((a,b) => b[1].cl.size-a[1].cl.size || b[1].n-a[1].n);
+  bars("clusters", arr.map(([k,v]) => [k, v.cl.size, `${v.cl.size} KH · ${v.n} lần`]), Math.max(...arr.map(x=>x[1].cl.size)));
+  document.getElementById("clusters").innerHTML += `<p class="hint">KH = số khách hàng khác nhau.</p>`;
+
+  const prods = [...new Set(TICKETS.map(t=>t.product))].sort();
+  const cats = ["Sự cố","Yêu cầu tính năng","Câu hỏi sử dụng","Lo ngại bảo mật"];
+  document.getElementById("byprod").innerHTML = `<table><tr><th>Sản phẩm</th>${cats.map(c=>`<th>${c}</th>`).join("")}</tr>` +
+    prods.map(p => `<tr><td>${p}</td>${cats.map(c => `<td>${TICKETS.filter(t=>t.product===p&&t.category===c).length||"·"}</td>`).join("")}</tr>`).join("") + `</table>`;
+
+  const sec = {}; TICKETS.filter(t=>t.category==="Lo ngại bảo mật").forEach(t => sec[t.cluster]=(sec[t.cluster]||0)+1);
+  const sa = Object.entries(sec).sort((a,b)=>b[1]-a[1]);
+  bars("security", sa.map(([k,v]) => [k, v, `${v} lần`]), Math.max(1,...sa.map(x=>x[1])));
+}
+
+/* ---------- Tab 4 ---------- */
+function renderPrivacy(){
+  const tb = document.getElementById("consent-tbl");
+  tb.innerHTML = `<tr><th>Khách hàng</th><th>Ngành</th><th>Mức đồng ý</th></tr>` + Object.entries(clients).map(([c,v],i) =>
+    `<tr><td>${esc(c)}</td><td>${esc(v.industry)}</td><td><select data-c="${esc(c)}">${CONSENT_LABEL.map((l,k)=>`<option value="${k}" ${k===v.consent?"selected":""}>${k} – ${l}</option>`).join("")}</select></td></tr>`).join("");
+  tb.querySelectorAll("select").forEach(s => s.onchange = () => {
+    const c = s.dataset.c, old = clients[c].consent; clients[c].consent = +s.value;
+    TICKETS.forEach(t => { if (t.client===c) t.consent_level = s.value; });
+    log(`${c} đổi mức đồng ý ${old} → ${s.value}` + (+s.value < old ? "; dữ liệu liên quan được rút khỏi hàng đợi" : ""));
+    renderQueue();
+  });
+  renderQueue();
+}
+function renderQueue(){
+  const own = TICKETS.filter(t => clients[t.client].consent===1).length;
+  const shared = TICKETS.filter(t => clients[t.client].consent===2).length;
+  const none = TICKETS.length - own - shared;
+  const leak = TICKETS.filter(t => clients[t.client].consent>0 && /\d{9,}|@|(?:\+?84|0)(?:[ .-]?\d){9}/.test(t.masked_text)).length;
+  document.getElementById("queue-kpi").innerHTML = `
+    <div class="card kpi"><div class="v consent1">${own}</div><div class="l">Ticket cho mô hình riêng của từng KH</div></div>
+    <div class="card kpi"><div class="v consent2">${shared}</div><div class="l">Ticket cho tập dữ liệu chung (đã khử nhận dạng)</div></div>
+    <div class="card kpi"><div class="v consent0">${none}</div><div class="l">Ticket bị loại khỏi huấn luyện</div></div>
+    <div class="card kpi"><div class="v">${leak}</div><div class="l">Ticket còn dấu hiệu PII trong hàng đợi (kiểm tra tự động)</div></div>`;
+}
+function renderAudit(){ document.getElementById("audit").textContent = audit.join("\n") || "Chưa có sự kiện."; }
+
+function renderAll(){ renderKpis(); renderInbox(); renderVoice(); renderQueue(); }
+TICKETS.forEach(t => { if (!t.masked_text) t.masked_text = maskPII(t.raw_text).text; });
+log(`Nạp ${TICKETS.length} ticket giả lập; toàn bộ đã qua bước che PII trước khi hiển thị cho Kỹ thuật`);
+renderAll(); renderPrivacy();
+</script>
+</body>
+</html>
