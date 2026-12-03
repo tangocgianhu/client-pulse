@@ -49,8 +49,6 @@ flowchart LR
 3. **Tiếng nói thị trường.** Hệ thống gom cụm yêu cầu tính năng của nhiều khách hàng, xếp theo *số khách hàng khác nhau* cùng yêu cầu, để Product ưu tiên dựa trên dữ liệu.
 4. **Privacy-Safe Learning Loop.** Dữ liệu cá nhân được che **trước** khi bất kỳ ai ở phía kỹ thuật nhìn thấy. Khách hàng tự chọn một trong 3 mức đồng ý cho việc dùng dữ liệu để huấn luyện, và mọi thao tác đều được ghi vết.
 
-> **Lưu ý thuật ngữ:** dữ liệu *mã hóa* thì không huấn luyện được. Cách đúng là *khử nhận dạng* (che hoặc thay thế PII). Ở giai đoạn sau có thể kết hợp federated learning, differential privacy hoặc dữ liệu tổng hợp (synthetic data).
-
 ## 3. Nội dung repo
 
 ```
