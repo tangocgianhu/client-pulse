@@ -5,7 +5,7 @@
 > Đây là **concept và prototype** do tôi tự đề xuất khi ứng tuyển vị trí *Solution Consultant / Presales*. Repo chỉ thể hiện cách tôi nhìn vấn đề và kế hoạch dự kiến triển khai sau khi được nhận. Đây **không phải** sản phẩm đã chạy thật.
 > **Toàn bộ dữ liệu là giả lập.** Tên khách hàng, cá nhân, số điện thoại, CCCD, số tài khoản và email đều được sinh ngẫu nhiên.
 
-🔗 **Demo trực tuyến:** `https://tangocgianhu.github.io/client-pulse/demo/` 
+🔗 **Demo trực tuyến:** `https://<github-username>.github.io/client-pulse/demo/` *(cập nhật sau khi bật GitHub Pages)*
 
 ---
 
@@ -48,6 +48,8 @@ flowchart LR
 2. **AI phân loại và điều phối.** Hệ thống xếp ticket vào 4 nhóm, chấm mức ưu tiên và chuyển đúng đầu mối kèm SLA.
 3. **Tiếng nói thị trường.** Hệ thống gom cụm yêu cầu tính năng của nhiều khách hàng, xếp theo *số khách hàng khác nhau* cùng yêu cầu, để Product ưu tiên dựa trên dữ liệu.
 4. **Privacy-Safe Learning Loop.** Dữ liệu cá nhân được che **trước** khi bất kỳ ai ở phía kỹ thuật nhìn thấy. Khách hàng tự chọn một trong 3 mức đồng ý cho việc dùng dữ liệu để huấn luyện, và mọi thao tác đều được ghi vết.
+
+> **Lưu ý thuật ngữ:** dữ liệu *mã hóa* thì không huấn luyện được. Cách đúng là *khử nhận dạng* (che hoặc thay thế PII). Ở giai đoạn sau có thể kết hợp federated learning, differential privacy hoặc dữ liệu tổng hợp (synthetic data).
 
 ## 3. Nội dung repo
 
